@@ -1,64 +1,54 @@
-# Rupee — Personal Finance (Android)
+# Rupee — Personal Finance & Tasks for Android
 
-A native Kotlin + Jetpack Compose + Material 3 Android app. Financial records are stored locally in a Room database; no account or internet connection is required by the app.
+Rupee is a native Android application built with Kotlin, Jetpack Compose, Material 3 and Room. Financial records and tasks are stored locally on the device. The app works offline and does not require an account.
 
-## Starting balance and money rules
+## What's new in v1.1
 
-- The first launch seeds a settings row with an **opening balance of LKR 110,000.00**. This is an opening balance, not an income transaction.
-- All stored money uses integer cents (`Long`) to avoid floating-point balance arithmetic.
-- Available balance = opening balance + recorded income − recorded expenses − total money currently held in savings goals.
-- Moving money into or out of a savings goal changes the goal balance only. It is never recorded as income or expense.
-- Savings withdrawals cannot exceed the amount saved in that goal.
+- Responsive transaction editor: category chips wrap to available width, form content scrolls on short screens, and Save/Cancel actions remain accessible.
+- Light and dark themes: dark uses a restrained black/white palette; light uses white surfaces with blue accents. The selection is saved locally.
+- Tasks / to-do list: create, edit, complete and delete tasks; add notes, due dates and priorities; filter open, all and completed tasks.
+- Improved dashboard with quick actions, weekly/monthly budget progress and warning states, food/snacks/drinks tracking, upcoming tasks and recent transactions.
+- Better insights with a seven-day spending chart and category breakdown.
+- Search and type filters for transaction history.
+- Stable keys for lazy lists, remembered summaries, small native charts and restrained motion to reduce unnecessary UI work on slower phones.
+- Room database migration from v1 to v2 preserves existing transactions, goals, settings and balances while adding tasks and theme preference.
+- Unit tests cover the opening balance, income/expense arithmetic, savings separation and decimal-to-cents parsing.
 
-## Current features
+## Money rules
 
-- Dashboard with available balance, lifetime income/expenses, savings, monthly overview and recent activity.
-- Add, edit and delete income/expense records; built-in categories and editable custom category names.
-- Savings goals, contributions and withdrawals.
-- Monthly and weekly spending-limit values can be configured (monthly limit is shown on the dashboard).
-- Transaction search, category spending breakdown and CSV export through Android's share sheet.
-- Dark interface and offline Room persistence.
+- Initial bank balance: **LKR 110,000.00**. This is an opening balance, not income.
+- Store money as integer cents (`Long`) and parse entry amounts with `BigDecimal`.
+- Available balance = opening balance + income − expenses − money currently held in savings goals.
+- Adding to or withdrawing from a savings goal changes only the savings balance. It is not income or an expense.
 
-## Build the APK with GitHub Actions (recommended)
+## Build on GitHub
 
-This repository includes `.github/workflows/android.yml`. It builds a debug APK whenever you push to `main`/`master`, and publishes an APK to GitHub Releases when you push a version tag such as `v1.0.0`.
+The workflow is at repository root `.github/workflows/android.yml`. The Android Studio project itself is in `rupee_manager/`.
 
-1. Create an empty GitHub repository, for example `rupee-manager`.
-2. From the extracted project folder, run the commands in the README's **Push to GitHub** section below.
-3. On GitHub, open **Actions** and wait for the **Android APK** workflow to finish.
-4. Open the successful workflow run and download **rupee-debug-apk** under Artifacts. The APK inside is `app-debug.apk`.
-5. For a permanent Releases download, push a tag: `git tag v1.0.0` then `git push origin v1.0.0`. Open the repository's **Releases** page and download `app-debug.apk`.
+1. Push the updated project to the `main` branch.
+2. Open the repository's **Actions** tab and select **Android APK**.
+3. When the workflow succeeds, download `rupee-debug-apk` under Artifacts. The APK is `app-debug.apk`.
+4. To create a permanent release download, run `git tag v1.1.0` and `git push origin v1.1.0`. The workflow attaches the APK to the GitHub Release.
 
-## Push to GitHub (Windows CMD)
+## Windows CMD update
 
-Replace `YOUR_USERNAME` with your GitHub username. Create the empty repository on GitHub first; do not initialise it with a README or licence.
+Run these from your existing repository root (the folder that contains `.github` and `rupee_manager`):
 
 ```bat
-git init
 git add .
-git commit -m "Initial Rupee finance app"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/rupee-manager.git
-git push -u origin main
+git commit -m "Upgrade Rupee UI, performance and tasks"
+git push
 ```
 
-If Git says `remote origin already exists`, use:
+If the commit says there is nothing to commit, check that you extracted the updated files over the existing project and replaced the old files.
 
-```bat
-git remote set-url origin https://github.com/YOUR_USERNAME/rupee-manager.git
-git push -u origin main
-```
+## Open in Android Studio
 
-## Build locally in Android Studio
+Open the `rupee_manager` folder as the Android Studio project. Use JDK 17 and Android SDK Platform 35. Build with **Build → Build Bundle(s) / APK(s) → Build APK(s)**. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk` inside `rupee_manager/`.
 
-1. Install Android Studio and the Android SDK Platform 35.
-2. Open this folder as an Android Studio project.
-3. Let Android Studio install/sync the Android Gradle Plugin and dependencies.
-4. Select **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
-5. The debug APK will be at `app/build/outputs/apk/debug/app-debug.apk`.
+## Compatibility
 
-The CI workflow uses Gradle 8.9 and Java 17. This source bundle does not include a Gradle wrapper JAR, so use Android Studio's Gradle sync or the supplied GitHub Actions workflow to build it.
-
-## Notes
-
-This is the first functional version, not a Play Store release. The current UI is dark-only. A full backup/restore flow, scheduled reminders, a date picker, multi-account support, and dedicated weekly-limit warning UI are not included yet. CSV export shares the CSV contents through Android's share sheet rather than writing to a fixed public folder.
+- Minimum Android version: Android 8.0 (API 26)
+- Target SDK: 35
+- Kotlin/JVM target: 17
+- Room database: v2, with a migration from v1
