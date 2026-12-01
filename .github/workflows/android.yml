@@ -1,3 +1,4 @@
+
 name: Android APK
 
 on:
@@ -14,32 +15,44 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: rupee_manager
+
     steps:
-      - name: Check out source
+      - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-      - name: Install Android platform and build tools
+
+      - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
+
+      - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
-      - name: Upload APK artifact
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: rupee-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: rupee_manager/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: Publish APK to GitHub Release
+
+      - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: rupee_manager/app/build/outputs/apk/debug/app-debug.apk
