@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -108,7 +107,10 @@ internal fun RupeeApp(vm: FinanceViewModel) {
     var editingTask by remember { mutableStateOf<TodoTask?>(null) }
 
     val isDark = (settings?.themeMode ?: "DARK") == "DARK"
-    val scheme = if (isDark) rupeeDarkColorScheme() else rupeeLightColorScheme()
+    // Built once per theme toggle, not on every recomposition — MaterialTheme.colorScheme is read
+    // by nearly every composable in the app, so handing it a fresh object on every recomposition
+    // forces needless work throughout the whole tree. This was the main source of the lag.
+    val scheme = remember(isDark) { if (isDark) rupeeDarkColorScheme() else rupeeLightColorScheme() }
 
     MaterialTheme(colorScheme = scheme, shapes = RupeeShapes, typography = RupeeTypography) {
         val incomeTotal = remember(transactions) { transactions.filter { it.type == "INCOME" }.sumOf { it.amountCents } }
@@ -127,6 +129,8 @@ internal fun RupeeApp(vm: FinanceViewModel) {
             thisMonth.filter { it.type == "EXPENSE" && it.category.trim().lowercase(Locale.ROOT) in setOf("food", "snacks", "drinks") }
                 .sumOf { it.amountCents }
         }
+        val recentTransactions = remember(transactions) { transactions.take(5) }
+        val openTasks = remember(tasks) { tasks.filter { !it.isCompleted }.take(3) }
 
         val snackbarHostState = remember { SnackbarHostState() }
         val scope = rememberCoroutineScope()
@@ -227,9 +231,11 @@ internal fun RupeeApp(vm: FinanceViewModel) {
         ) { padding ->
             AnimatedContent(
                 targetState = tab,
-                transitionSpec = {
-                    (fadeIn(tween(220)) + slideInVertically(initialOffsetY = { it / 12 })) togetherWith fadeOut(tween(140))
-                },
+                // Kept short and fade-only: AnimatedContent keeps both the outgoing and incoming
+                // screen composed for the duration of the transition, so a long or multi-part
+                // animation here (previously a slide + fade) means two full lists briefly doing
+                // layout work at once. A quick fade keeps the polish without that overlap cost.
+                transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(100)) },
                 label = "tab-content"
             ) { targetTab ->
                 when (targetTab) {
@@ -237,7 +243,7 @@ internal fun RupeeApp(vm: FinanceViewModel) {
                         Modifier.padding(padding), available, incomeTotal, expenseTotal, savedTotal,
                         monthIncome, monthExpenses, foodWaste, weekExpenses,
                         settings?.weeklyLimitCents ?: 0L, settings?.monthlyLimitCents ?: 0L,
-                        transactions.take(5), tasks.filter { !it.isCompleted }.take(3),
+                        recentTransactions, openTasks,
                         onAddExpense = { showAddTransaction = true }, onAddTask = { showAddTask = true },
                         onOpenActivity = { tab = 1 }, onOpenTasks = { tab = 2 },
                         onSelectTransaction = { editingTransaction = it }, onBudget = { showBudget = true }
