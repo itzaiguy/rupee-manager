@@ -2,6 +2,19 @@
 
 Rupee is a native Android application built with Kotlin, Jetpack Compose, Material 3 and Room. Financial records and tasks are stored locally on the device. The app works offline and does not require an account.
 
+## What's new in v1.2 — UI/UX overhaul
+
+The data layer (Room entities, DAO, `FinanceMath`, `FinanceViewModel`) is untouched — your schema, migrations and money rules below are unchanged. Everything that changed is presentation:
+
+- **Restructured UI code.** The old 1,225-line single-file `MainActivity.kt` is now a thin entry point. Everything else lives under `ui/`: `theme/` (color scheme, shapes, typography, motion tokens), `util/` (formatting, category icons/colors), `components/` (reusable cards, charts, rows), `dialogs/` (every add/edit form) and `screens/` (one file per tab). Easier to find things, easier to change one screen without touching another.
+- **A real color system.** Both themes now use Material 3's tonal `surfaceContainer` ladder for layered depth instead of one flat surface color, plus a dedicated gold "savings" accent alongside the income/expense greens and reds.
+- **Forms are bottom sheets, not dialogs.** Every add/edit screen (transaction, task, goal, budget, settings) now slides up from the bottom like a native Android sheet, with a drag handle, a close button, and footer actions that stay reachable above the keyboard.
+- **Swipe to delete, with Undo.** Transactions and tasks can be swiped away; a snackbar with an "Undo" button brings them straight back. Tapping a transaction opens it for editing directly (with a Delete action) instead of an extra "what do you want to do" dialog.
+- **Motion throughout.** The balance figure counts up instead of popping in, tab switches cross-fade, the bottom nav icons scale on selection, the seven-day chart and category ring chart grow in, and the FAB scales away on the Insights tab where there's nothing to add.
+- **A category ring chart** on Insights, color-coded and matched to a small colored dot and icon per category everywhere a category appears (transaction rows, the category list).
+- **Exclusive choices use segmented buttons** (Expense/Income, Add/Withdraw, task priority, theme) instead of chip rows, which reads more clearly as "pick one."
+- **Time-of-day greeting** on the dashboard, friendlier empty states with icons, and a gradient hero balance card.
+
 ## What's new in v1.1
 
 - Responsive transaction editor: category chips wrap to available width, form content scrolls on short screens, and Save/Cancel actions remain accessible.
@@ -28,7 +41,7 @@ The workflow is at repository root `.github/workflows/android.yml`. The Android 
 1. Push the updated project to the `main` branch.
 2. Open the repository's **Actions** tab and select **Android APK**.
 3. When the workflow succeeds, download `rupee-debug-apk` under Artifacts. The APK is `app-debug.apk`.
-4. To create a permanent release download, run `git tag v1.1.0` and `git push origin v1.1.0`. The workflow attaches the APK to the GitHub Release.
+4. To create a permanent release download, run `git tag v1.2.0` and `git push origin v1.2.0`. The workflow attaches the APK to the GitHub Release.
 
 ## Windows CMD update
 

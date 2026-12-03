@@ -25,6 +25,9 @@ class FinanceViewModel(application: Application) : AndroidViewModel(application)
 
     fun deleteTransaction(item: FinanceTransaction) = viewModelScope.launch { dao.deleteTransaction(item) }
 
+    /** Re-inserts a deleted transaction (used for "Undo" after a swipe-to-delete). A fresh id is assigned. */
+    fun restoreTransaction(item: FinanceTransaction) = viewModelScope.launch { dao.addTransaction(item.copy(id = 0)) }
+
     fun addGoal(name: String, targetCents: Long) = viewModelScope.launch {
         dao.addGoal(SavingsGoal(name = name, targetCents = targetCents))
     }
@@ -49,4 +52,7 @@ class FinanceViewModel(application: Application) : AndroidViewModel(application)
     fun addTask(task: TodoTask) = viewModelScope.launch { dao.addTask(task) }
     fun updateTask(task: TodoTask) = viewModelScope.launch { dao.updateTask(task) }
     fun deleteTask(task: TodoTask) = viewModelScope.launch { dao.deleteTask(task) }
+
+    /** Re-inserts a deleted task (used for "Undo" after a swipe-to-delete). A fresh id is assigned. */
+    fun restoreTask(task: TodoTask) = viewModelScope.launch { dao.addTask(task.copy(id = 0)) }
 }
